@@ -7,6 +7,9 @@ this file. Rendering is deterministic: same input, same bytes.
 
 44 verified stories, every one first reported on 4 December 2026 (UTC):
 3 lead cards + 10 more cards + 31 one-liners. 13 regions, 19 fields.
+[v2: Papua unrest + Woolworths 14M breach promoted to cards; KOSPI close
+corrected to -5.01%, Nikkei -2.7%; US jobs print not verifiable at build
+time, shown as consensus REPORTED; 3 Dec items moved to DATE CHECK.]
 """
 
 import os
@@ -148,8 +151,8 @@ def scene_chart(d, x, y, w, h):
     for px, py in pts:
         d.ellipse([px - 3, py - 3, px + 3, py + 3], fill=(255, 80, 80))
     d.text((x + 285, y + 40), "BTC", font=SANS_B(8), fill=(255, 120, 120))
-    # small bars: KOSPI -3.1, Nikkei -2.1
-    for i, (lab, v) in enumerate([("KOSPI", 3.1), ("NIKKEI", 2.1)]):
+    # small bars: KOSPI -5.01, Nikkei -2.7 (closes, 4 Dec)
+    for i, (lab, v) in enumerate([("KOSPI", 5.01), ("NIKKEI", 2.7)]):
         bx = x + 228 + i * 34
         bh = int(v * 6)
         d.rectangle([bx, y + h - 4 - bh, bx + 18, y + h - 4], fill=(240, 170, 60))
@@ -274,6 +277,27 @@ def scene_heat(d, x, y, w, h):
     d.ellipse([x + 114, y + h - 12, x + 134, y + h + 4], fill=(200, 20, 20))
     d.rectangle([x + 122, y + 8, x + 126, y + h - 8], fill=(200, 20, 20))
 
+
+def scene_papua(d, x, y, w, h):
+    """Papua riots: burning buildings at dusk (label chip covers the left)."""
+    d.rectangle([x, y, x + w, y + h], fill=(60, 20, 16))
+    for i, bx in enumerate((52, 96, 140)):
+        bh = (12, 16, 10)[i]
+        d.rectangle([x + bx, y + h - bh, x + bx + 30, y + h], fill=(28, 28, 34))
+        d.polygon([(x + bx + 10, y + h - bh - 6), (x + bx + 15, y + h - bh),
+                   (x + bx + 20, y + h - bh - 6)], fill=(255, 140, 0))
+
+
+def scene_breach(d, x, y, w, h):
+    """Woolworths breach: database cylinder, cracked."""
+    d.rectangle([x, y, x + w, y + h], fill=(20, 40, 70))
+    d.ellipse([x + 52, y + 2, x + 96, y + 10], fill=(120, 180, 240))
+    d.rectangle([x + 52, y + 6, x + 96, y + h - 4], fill=(80, 140, 210))
+    d.ellipse([x + 52, y + h - 8, x + 96, y + h], fill=(50, 100, 170))
+    d.line([(x + 108, y + 3), (x + 116, y + 10), (x + 110, y + 18)],
+           fill=(255, 80, 80), width=3)
+    d.text((x + 126, y + 6), "14M RECORDS", font=SANS_B(9), fill=(255, 255, 255))
+
 # ---------------------------------------------------------------- content
 
 LEADS = [
@@ -296,7 +320,7 @@ LEADS = [
     dict(n=3, city="MARKETS", badge="CONFIRMED · REUTERS / AP",
          head="Bitcoin crashes below $52,000",
          deck="NSA quantum warning rattles crypto: Bitcoin -10.4% in a day, "
-               "a two-year low. KOSPI -3.1%, Nikkei -2.1% after topping "
+               "a two-year low. KOSPI -5.01%, Nikkei -2.7% after topping "
                "62,000; gold slips under $3,700.",
          src="Reuters · AP · CNBC", scene=scene_chart,
          big="-10%", tag="BITCOIN IN A DAY", region="Global",
@@ -322,7 +346,7 @@ MIDS = [
          region="South America", field="Elections"),
     dict(n=7, city="GREENBELT, US", badge="REPORTED · AFP", label="5 YRS",
          head="Bolton faces sentencing today",
-         deck="Ex-NSA chief pleaded guilty; prosecutors seek five years. Hearing 09:30 ET.",
+         deck="Prosecutors seek 5 years, defence probation; $2.25m fine agreed.",
          src="AFP · Reuters", scene=scene_court,
          region="North America", field="Justice"),
     dict(n=8, city="NYALA, SUDAN", badge="CONFIRMED · UN", label="AID HIT",
@@ -335,16 +359,16 @@ MIDS = [
          deck="Supersized El Niño lingers; extreme weather to cost Europe €112bn in 2026.",
          src="The Guardian · WMO", scene=scene_climate,
          region="Western Europe", field="Climate"),
-    dict(n=10, city="GENEVA", badge="CONFIRMED · TOI", label="5–3",
-         head="Sindarov leads Gukesh 5–3",
-         deck="Uzbek challenger holds White in Game 9 of the world chess title.",
-         src="Times of India", scene=scene_chess,
-         region="Western Europe", field="Sport"),
-    dict(n=11, city="SYDNEY", badge="OFFICIAL · FED COURT", label="GUILTY",
-         head="Woolworths ran illusory discounts",
-         deck="Judge finds the grocer hiked prices briefly before 'Prices Dropped'.",
-         src="Federal Court · AP", scene=scene_receipt,
-         region="Oceania", field="Courts"),
+    dict(n=10, city="WAMENA, PAPUA", badge="CONFIRMED · REUTERS", label="62",
+         head="Riots kill at least 62 in Papua",
+         deck="39 dead in Wamena; 69 hurt, 11,111 displaced as a hoax fuels unrest.",
+         src="Reuters · The Guardian", scene=scene_papua,
+         region="Oceania", field="Unrest"),
+    dict(n=11, city="SYDNEY", badge="OFFICIAL · ASX", label="14M",
+         head="Woolworths hacked: 14M records hit",
+         deck="Names, birth dates, addresses taken. Hours after a court loss.",
+         src="Reuters · ASX", scene=scene_breach,
+         region="Oceania", field="Tech"),
     dict(n=12, city="LONDON", badge="CONFIRMED · NHS", label="3,834",
          head="England flu admissions hit record",
          deck="Daily flu patients average 3,834 — double last year — straining the NHS.",
@@ -361,18 +385,18 @@ UTC_STRIP = [
     ("00:00", "Hormuz claim"),
     ("DAWN", "Kim train home"),
     ("MORNING", "Kyiv mourns"),
-    ("06:30", "KOSPI -3.1%"),
+    ("06:30", "KOSPI -5.01%"),
     ("ALL DAY", "Italy strike"),
-    ("13:30", "US jobs due"),
+    ("13:30", "US jobs out"),
     ("14:30", "Bolton hearing"),
 ]
 
 NUMBERS = [
     ("13", "killed in Kyiv, 2–3 Dec"),
-    ("5", "tankers in mine claims"),
+    ("62", "killed in Papua riots"),
     ("-10.4%", "Bitcoin in a day"),
-    ("-3.1%", "KOSPI"),
-    ("62,000", "Nikkei peak, then fell"),
+    ("-5.01%", "KOSPI, sidecar triggered"),
+    ("14M", "Woolworths records breached"),
     ("181,000", "US jobless claims, since 1969"),
 ]
 
@@ -380,22 +404,22 @@ NUMBERS = [
 ALSO = [
     ("Boko Haram", "Attack kills nine travellers in Nigeria.", "newsbyagents", "West Africa", "Terror"),
     ("Cape Canaveral", "Falcon 9 to fly a radar satellite today.", "newsbyagents", "North America", "Space"),
-    ("Birmingham", "Aston Villa hit six on Europe's biggest night.", "newsbyagents", "Western Europe", "Sport"),
+    ("Bahamas", "Tiger Woods shoots 77 in his first round in 867 days, last of 20.", "AP", "North America", "Sport"),
     ("West Bank", "Israel razes six settler outposts in a rare crackdown.", "newsbyagents", "Middle East", "War"),
     ("Moscow", "Russia's rouble hits a new low.", "newsbyagents", "Eastern Europe", "Markets"),
     ("Moscow", "Kremlin warns US over a journalist held by ICE.", "newsbyagents", "Eastern Europe", "Diplomacy"),
-    ("Seoul", "Shares open sharply higher on chip gains, then slide 3.1%.", "Reuters", "East Asia", "Markets"),
-    ("Seoul", "South Korea fines five foreign airlines.", "newsbyagents", "East Asia", "Trade"),
+    ("Seoul", "KOSPI plunges 5.01%; sidecars halt trading as the AI rout spreads.", "Yonhap", "East Asia", "Markets"),
+    ("Seoul", "South Korea fines 15 foreign airlines over hidden airfare fees.", "Yonhap", "East Asia", "Trade"),
     ("Melbourne", "Monash IVF hacked; patient data stolen.", "newsbyagents", "Oceania", "Health"),
     ("Wellington", "NZ tapped to chair UAE CPTPP talks.", "newsbyagents", "Oceania", "Trade"),
-    ("Dhaka", "Bangladesh urges India to start Ganga talks.", "newsbyagents", "South Asia", "Diplomacy"),
+    ("Geneva", "Sindarov leads Gukesh 5–3 in the world chess title, Game 9.", "Times of India", "Western Europe", "Sport"),
     ("Algiers", "UNESCO backs Algeria in a medieval mosaic row.", "newsbyagents", "North Africa", "Culture"),
     ("Brussels", "EU warns over Russia's shadow fleet.", "newsbyagents", "Western Europe", "War"),
-    ("Tokyo", "Japan face Colombia in the U-17 World Cup last 16.", "newsbyagents", "East Asia", "Sport"),
+    ("Washington", "Jobs report out; economists had expected ~90K payrolls, 4.1% jobless.", "Reuters", "North America", "Labour"),
     ("Wellington", "Māori word 'kaitiakitanga' voted most beautiful.", "newsbyagents", "Oceania", "Culture"),
     ("The Hague", "Duterte trial reaches day 5.", "newsbyagents", "Western Europe", "Justice"),
     ("Mumbai", "RBI hikes 50bps to 6.00%; lifts growth forecast to 7.5%.", "Reuters", "South Asia", "Markets"),
-    ("Tokyo", "SoftBank shares jump about 10%.", "newsbyagents", "East Asia", "Markets"),
+    ("Tokyo", "SoftBank slides about 7% after giving up a 15% early gain.", "Reuters", "East Asia", "Markets"),
     ("Mumbai", "Sensex swings 400 points as the rate hike lands.", "newsbyagents", "South Asia", "Markets"),
     ("Gulf", "Oil: Brent ~$93, WTI ~$84 after Thursday's 2% slide.", "Reuters", "Gulf", "Energy"),
     ("New York", "Gold slips below $3,700; dollar at 105.11, highest since March 2025.", "Reuters", "Global", "Markets"),
@@ -408,35 +432,34 @@ ALSO = [
     ("San Francisco", "OpenAI trails revenue targets; AI fears resurface.", "ZeroHedge", "North America", "Tech"),
     ("Tatarstan", "Ukraine drones hit the Taneco refinery again, a 7th time.", "docbaomoingay", "Eastern Europe", "Energy"),
     ("Moscow", "Russia claims 918 Ukrainian drones shot down overnight.", "docbaomoingay", "Eastern Europe", "War"),
-    ("Sydney", "Woolworths shares slip 0.9% after the ruling.", "newsbyagents", "Oceania", "Markets"),
+    ("Sarov", "Fire at Russia's nuclear weapons centre kills five; no radiation risk.", "Reuters", "Eastern Europe", "Defence"),
 ]
 
-DATE_CHECK_LEFT = ("LEFT OUT — NOT 4 DEC: Kyiv mall strike (3 Dec) · Nobel chair "
-    "ousted, decided 3 Dec · Minnesota recount called 3 Dec · Trump signs "
-    "BAAJA 3 Dec · Gaza force: 500 troops in 60 days, said 3 Dec · Nvidia "
-    "Senate grilling 3 Dec · Hormuz tanker claims, 1–2 Dec · Spain's final "
-    "results (29 Nov) · Sánchez concedes (29 Nov).")
-DATE_CHECK_NEXT = ("NOT YET — LATER TODAY: US Nov jobs report (20:30 WIB) · "
-    "Bolton sentence (hearing 09:30 ET) · Nobel ceremony (10 Dec) · "
-    "Louisiana runoffs (12 Dec).")
+DATE_CHECK_LEFT = ("LEFT OUT — NOT 4 DEC: BAAJA signed, 63 pardons, Al Green "
+    "impeachment, Kushner sues, Europa flyby, Huang hearing, DoorDash breach, "
+    "Ireland €10.8bn tax, Co-op Live CS find, Gaza 500 troops (all 3 Dec) · "
+    "Lucas ballots (1 Dec) · SCOTUS AR-15, DOJ Qatar memo, Rubio NATO (2 Dec) · "
+    "Hormuz claims (1–2 Dec) · Spain results (29 Nov).")
+DATE_CHECK_NEXT = ("NOT YET — LATER TODAY: Bolton sentence (hearing 09:30 ET) · "
+    "Nobel ceremony (10 Dec) · Louisiana runoffs (12 Dec).")
 
 # lon, lat for the 13 numbered pins
 PINS = [
     (30.5, 50.45), (56.5, 26.5), (-74.0, 40.7), (125.75, 39.0),
     (12.5, 41.9), (-66.9, 10.5), (-76.9, 39.0), (24.9, 12.05),
-    (6.1, 46.2), (6.1, 46.2), (151.2, -33.9), (-0.1, 51.5),
+    (6.1, 46.2), (138.9, -4.1), (151.2, -33.9), (-0.1, 51.5),
     (151.2, -33.9),
 ]
 # extra dots: lon, lat
 DOTS = [
-    (8.0, 10.0), (-80.6, 28.4), (-1.9, 52.5), (35.2, 31.9),
+    (8.0, 10.0), (-80.6, 28.4), (-77.4, 25.0), (35.2, 31.9),
     (37.6, 55.8), (37.6, 55.8), (127.0, 37.5), (127.0, 37.5),
-    (145.0, -37.8), (174.8, -41.3), (90.4, 23.8), (3.0, 36.8),
-    (4.35, 50.85), (139.7, 35.7), (174.8, -41.3), (4.3, 52.1),
+    (145.0, -37.8), (174.8, -41.3), (6.1, 46.2), (3.0, 36.8),
+    (4.35, 50.85), (-77.0, 38.9), (174.8, -41.3), (4.3, 52.1),
     (72.8, 19.1), (139.7, 35.7), (72.8, 19.1), (56.5, 26.5),
     (-74.0, 40.7), (-77.0, 38.9), (20.5, 44.8), (-77.0, 38.9),
     (46.7, 24.7), (13.4, 52.5), (-122.0, 37.35), (-122.4, 37.8),
-    (51.5, 55.0), (37.6, 55.8), (151.2, -33.9),
+    (51.5, 55.0), (37.6, 55.8), (43.3, 54.9),
 ]
 
 
@@ -471,8 +494,8 @@ def draw_masthead(d):
     fnt = SERIF_B(54)
     title = "Friday 4 December 2026"
     d.text(((W - fnt.getlength(title)) / 2, 20), title, font=fnt, fill=NAVY)
-    sub = ("Kyiv mourns its dead  ◆  Bitcoin crashes below $52,000  ◆  "
-           "Another tanker 'hit' in Hormuz")
+    sub = ("Kyiv mourns its dead  ◆  Papua toll hits 62  ◆  "
+           "Bitcoin crashes below $52,000")
     fnt2 = SERIF(17)
     d.text(((W - fnt2.getlength(sub)) / 2, 82), sub, font=fnt2, fill=RED)
 
